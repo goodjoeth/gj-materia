@@ -699,9 +699,9 @@ static void build_menu(void) {
 int main(int argc, const char **argv) {
     (void)argc; (void)argv;
     @autoreleasepool {
-        // tests (FF7_NO_LAUNCHER) never open the app again when the game ends: a run that can't
+        // tests (FF7_NO_LAUNCHER, FF7_QUICKBOOT) never open the app again when the game ends: a run that can't
         // boot would otherwise open and close it over and over
-        if (getenv("FF7_NO_LAUNCHER")) g_relaunch.store(false);
+        if (getenv("FF7_NO_LAUNCHER") || getenv("FF7_QUICKBOOT")) g_relaunch.store(false);
         [NSApplication sharedApplication];
         [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
         build_menu();
