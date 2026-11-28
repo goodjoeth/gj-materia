@@ -2,14 +2,14 @@
 
 <h1 align="center">GJ Materia</h1>
 
-<p align="center"><b>FINAL FANTASY VII (Steam) as a native Mac app, with a 7th Heaven-style mod manager.</b><br>
+<p align="center"><b>FINAL FANTASY VII (Steam or GOG) as a native Mac app, with a 7th Heaven-style mod manager.</b><br>
 by <a href="https://github.com/goodjoeth">Good JOE</a> · the macOS port of
 <a href="https://github.com/bhuiyah/ff7-recomp-android">FF7Recomp</a></p>
 
 <p align="center">English · <a href="README.th.md">ภาษาไทย</a></p>
 
 > **This repository contains no game code or data.** You need your own copy of FINAL FANTASY VII
-> from Steam. The build script translates **your** `ff7_en.exe` and compiles it on **your** Mac;
+> from Steam or GOG. The build script translates **your** `ff7_en.exe` and compiles it on **your** Mac;
 > nothing derived from the game is ever published. Do not share the built app: it contains code
 > derived from the game. Not affiliated with or endorsed by Square Enix.
 
@@ -124,8 +124,8 @@ earlier Intel build under Rosetta 2: the same steady 60 FPS, with about a fifth 
 
 ## First: your game files
 
-You need FINAL FANTASY VII **bought on Steam** (the release sold today). Its files are the Windows
-version; get them onto the Mac one of these ways:
+You need FINAL FANTASY VII **bought on Steam or GOG** (the release sold today; GOG's is the same
+game, byte for byte). Its files are the Windows version; get them onto the Mac one of these ways:
 
 - **A Windows PC:** Steam > right-click the game > Manage > Browse local files, and copy the
   whole `FINAL FANTASY VII Steam Edition` folder (about 3.5 GB) to the Mac (Downloads or an
@@ -137,6 +137,15 @@ version; get them onto the Mac one of these ways:
   mkdir -p ~/steamcmd && cd ~/steamcmd
   curl -sqL "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_osx.tar.gz" | tar zxf -
   ./steamcmd.sh +@sSteamCmdForcePlatformType windows +force_install_dir ~/FF7 +login YOUR_STEAM_LOGIN +app_update 3837340 validate +quit
+  ```
+
+- **GOG on the Mac:** in your GOG library on the web, pick FINAL FANTASY VII > Windows and download
+  both "Offline backup game installers" files (`.exe` and `.bin`) to Downloads, then unpack the
+  game with [innoextract](https://constexpr.org/innoextract/) (or run the installer in CrossOver /
+  Whisky):
+  ```bash
+  brew install innoextract
+  innoextract -I ff7 -d ~/FF7 ~/Downloads/setup_final_fantasy_vii_*.exe
   ```
 
 The build script and the launcher find the folder by themselves in all of these places (and on
@@ -225,7 +234,7 @@ None of this would exist without the people who have kept FF7 on PC alive for ye
   team and the rest of the catalog's authors. Please support them.
 * **The libraries**: bgfx (Branimir Karadžić), FFmpeg, SDL, rcheevos, capstone and the others in
   `tools/fetch_deps*.sh`.
-* **Square Enix**, for FINAL FANTASY VII. Buy the game on Steam.
+* **Square Enix**, for FINAL FANTASY VII. Buy the game on Steam or GOG.
 
 GJ Materia was put together by Good JOE, with an AI coding agent (Claude, in Claude Code) writing
 the code under his direction, as FF7Recomp's Android version was. Licensed under the GNU GPL v3

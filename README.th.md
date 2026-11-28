@@ -2,9 +2,9 @@
 
 <p align="center"><a href="README.md">English</a> · ภาษาไทย</p>
 
-FINAL FANTASY VII (เวอร์ชัน Steam) เป็นแอป Mac แบบ native พร้อมตัวจัดการม็อดแบบ 7th Heaven
+FINAL FANTASY VII (เวอร์ชัน Steam หรือ GOG) เป็นแอป Mac แบบ native พร้อมตัวจัดการม็อดแบบ 7th Heaven
 
-> **repo นี้ไม่มีโค้ดหรือไฟล์ของเกม** ต้องมี FINAL FANTASY VII จาก Steam ของตัวเอง สคริปต์จะแปลง
+> **repo นี้ไม่มีโค้ดหรือไฟล์ของเกม** ต้องมี FINAL FANTASY VII จาก Steam หรือ GOG ของตัวเอง สคริปต์จะแปลง
 > `ff7_en.exe` **ของคุณ** และ compile บน Mac **ของคุณ** เท่านั้น **ห้ามแชร์แอปที่ build แล้ว** เพราะมีโค้ดที่แปลงมาจากเกม
 > ไม่เกี่ยวข้องกับ Square Enix
 
@@ -56,13 +56,18 @@ GJ Materia แปลงครั้งเดียวล่วงหน้าบ
 - **pcrecomp** (sp00nznet): ตัวแปลงโค้ดเกม (static recompiler)
 - **ชุมชน Qhimm, Tsunamods และผู้สร้างม็อดทุกคน** เช่น Bonez (Finishing Touch), Chrysalis (Enhanced Stock UI), Ninostyle, Satsuki Yatoshi (SYW), KWRRK (IFRIT), ทีม Cosmos และทุกคนใน catalog ฝากสนับสนุนพวกเขาด้วย
 - **ไลบรารี**: bgfx, FFmpeg, SDL, rcheevos, capstone และอื่นๆ
-- **Square Enix** ผู้สร้าง FINAL FANTASY VII ซื้อเกมบน Steam เพื่อสนับสนุน
+- **Square Enix** ผู้สร้าง FINAL FANTASY VII ซื้อเกมบน Steam หรือ GOG เพื่อสนับสนุน
 
 ### ขั้นแรก: ไฟล์เกมของคุณ (ต้องทำก่อน)
-ต้องซื้อ FINAL FANTASY VII **บน Steam** (เวอร์ชันที่ขายปัจจุบัน) ไฟล์เกมเป็นเวอร์ชัน Windows เอามาไว้ใน Mac ได้ 3 วิธี:
+ต้องซื้อ FINAL FANTASY VII **บน Steam หรือ GOG** (เวอร์ชันที่ขายปัจจุบัน เวอร์ชัน GOG เป็นเกมเดียวกันทุกไบต์) ไฟล์เกมเป็นเวอร์ชัน Windows เอามาไว้ใน Mac ได้ 4 วิธี:
 - **มีคอม Windows:** ใน Steam คลิกขวาที่เกม → Manage → Browse local files → ก๊อปโฟลเดอร์ `FINAL FANTASY VII Steam Edition` ทั้งโฟลเดอร์ (~3.5 GB) มาไว้ใน Mac
 - **CrossOver หรือ Whisky บน Mac:** ติดตั้ง Steam เวอร์ชัน Windows ใน bottle แล้วติดตั้ง FF7
-- **steamcmd บน Mac:** ใช้คำสั่งในส่วนภาษาอังกฤษด้านบน (Terminal จะถามรหัสผ่านและรหัส Steam Guard)
+- **steamcmd บน Mac:** ใช้คำสั่งในหน้า[ภาษาอังกฤษ](README.md#first-your-game-files) (Terminal จะถามรหัสผ่านและรหัส Steam Guard)
+- **GOG บน Mac:** ในคลังเกม GOG บนเว็บ เลือก FINAL FANTASY VII → Windows → โหลด “Offline backup game installers” ทั้งสองไฟล์ (`.exe` และ `.bin`) ไว้ใน Downloads แล้วแตกไฟล์ด้วย innoextract (หรือรันตัวติดตั้งใน CrossOver / Whisky):
+  ```bash
+  brew install innoextract
+  innoextract -I ff7 -d ~/FF7 ~/Downloads/setup_final_fantasy_vii_*.exe
+  ```
 
 สคริปต์ build และ launcher จะค้นหาโฟลเดอร์เกมเองทุกที่ข้างบน รวมถึงไดรฟ์ภายนอก
 

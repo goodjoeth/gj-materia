@@ -247,7 +247,7 @@ final class Installer: ObservableObject {
             && fm.fileExists(atPath: u.appendingPathComponent("ff7/workingdir/data").path)
     }
 
-    /// Where FF7's Steam folder usually is (as the app's own search).
+    /// Where FF7's Steam or GOG folder usually is (as the app's own search; GOG's is the same game).
     static func findGame() -> URL? {
         let home = NSHomeDirectory(), fm = FileManager.default
         var dirs = ["\(home)/Library/Application Support/Steam/steamapps/common", "\(home)", "\(home)/Downloads", "\(home)/Desktop",
@@ -255,6 +255,7 @@ final class Installer: ObservableObject {
         for b in ["\(home)/Library/Application Support/CrossOver/Bottles", "\(home)/Library/Containers/com.isaacmarovitz.Whisky/Bottles"] {
             for bottle in (try? fm.contentsOfDirectory(atPath: b)) ?? [] {
                 for pf in ["Program Files (x86)", "Program Files"] { dirs.append("\(b)/\(bottle)/drive_c/\(pf)/Steam/steamapps/common") }
+                for g in ["GOG Games", "Program Files (x86)/GOG Galaxy/Games", "Program Files/GOG Galaxy/Games"] { dirs.append("\(b)/\(bottle)/drive_c/\(g)") }
             }
         }
         for v in (try? fm.contentsOfDirectory(atPath: "/Volumes")) ?? [] {
@@ -392,8 +393,8 @@ struct InstallerView: View {
                 }
                 Spacer()
             }
-            Text(L("ตัวติดตั้งนี้ไม่มีไฟล์หรือโค้ดของเกม มันจะแปลงเกม FINAL FANTASY VII (Steam) ของคุณเองบน Mac เครื่องนี้ ต้องซื้อเกมบน Steam และมีไฟล์เกมในเครื่องก่อน · ไม่เกี่ยวข้องกับ Square Enix",
-                   "This installer has no game files or code. It translates your own FINAL FANTASY VII (Steam) on this Mac: you need to have bought the game on Steam and have its files here. · Not affiliated with Square Enix."))
+            Text(L("ตัวติดตั้งนี้ไม่มีไฟล์หรือโค้ดของเกม มันจะแปลงเกม FINAL FANTASY VII (Steam หรือ GOG) ของคุณเองบน Mac เครื่องนี้ ต้องซื้อเกมบน Steam หรือ GOG และมีไฟล์เกมในเครื่องก่อน · ไม่เกี่ยวข้องกับ Square Enix",
+                   "This installer has no game files or code. It translates your own FINAL FANTASY VII (Steam or GOG) on this Mac: you need to have bought the game on Steam or GOG and have its files here. · Not affiliated with Square Enix."))
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
 
             GroupBox {
@@ -493,8 +494,8 @@ struct InstallerView: View {
     func pickGame() {
         let p = NSOpenPanel()
         p.canChooseDirectories = true; p.canChooseFiles = false
-        p.message = L("เลือกโฟลเดอร์ “FINAL FANTASY VII Steam Edition” (ที่มีโฟลเดอร์ ff7 อยู่ข้างใน)",
-                      "Choose the “FINAL FANTASY VII Steam Edition” folder (the one with the ff7 folder inside)")
+        p.message = L("เลือกโฟลเดอร์เกม FINAL FANTASY VII ที่มีโฟลเดอร์ ff7 อยู่ข้างใน (Steam: “FINAL FANTASY VII Steam Edition”, GOG: โฟลเดอร์ที่ติดตั้งหรือแตกไฟล์ไว้ เช่น ~/FF7)",
+                      "Choose the FINAL FANTASY VII folder with the ff7 folder inside (Steam: “FINAL FANTASY VII Steam Edition”; GOG: the folder you installed or unpacked it into, such as ~/FF7)")
         guard p.runModal() == .OK, let u = p.url else { return }
         if Installer.isGame(u) { inst.gameDir = u }
         else {

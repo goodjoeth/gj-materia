@@ -136,9 +136,10 @@ final class GameFiles: ObservableObject {
         return nil
     }
 
-    /// Where FF7's Steam folder usually ends up on a Mac: Steam / steamcmd's library, Windows
-    /// Steam inside CrossOver or Whisky, a copy in the home folders or on an external drive; then
-    /// Spotlight for the exe itself.
+    /// Where FF7's Steam or GOG folder usually ends up on a Mac: Steam / steamcmd's library, Windows
+    /// Steam or GOG inside CrossOver or Whisky, a copy in the home folders or on an external drive
+    /// (the GOG installer unpacked with innoextract included); then Spotlight for the exe itself.
+    /// GOG's FINAL FANTASY VII is the same game as Steam's: the same ff7_en and data, byte for byte.
     nonisolated static func search() -> [URL] {
         let fm = FileManager.default
         let home = URL(fileURLWithPath: NSHomeDirectory())
@@ -148,6 +149,7 @@ final class GameFiles: ObservableObject {
         func bottles(_ base: URL) -> [URL] {
             ((try? fm.contentsOfDirectory(at: base, includingPropertiesForKeys: nil)) ?? []).flatMap { b in
                 ["Program Files (x86)", "Program Files"].map { b.appendingPathComponent("drive_c/\($0)/Steam/steamapps/common") }
+                    + ["GOG Games", "Program Files (x86)/GOG Galaxy/Games", "Program Files/GOG Galaxy/Games"].map { b.appendingPathComponent("drive_c/\($0)") }
             }
         }
         roots += bottles(home.appendingPathComponent("Library/Application Support/CrossOver/Bottles"))

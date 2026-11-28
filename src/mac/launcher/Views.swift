@@ -390,7 +390,7 @@ struct GameFilesBox: View {
     var body: some View {
         VStack(spacing: 10) {
             if !Paths.gameReady {
-                Text(L("ยังไม่มีไฟล์เกม: ต้องมี FINAL FANTASY VII เวอร์ชัน Steam ของคุณเอง", "No game files yet: you need your own FINAL FANTASY VII from Steam")).font(.headline).foregroundStyle(.orange)
+                Text(L("ยังไม่มีไฟล์เกม: ต้องมี FINAL FANTASY VII เวอร์ชัน Steam หรือ GOG ของคุณเอง", "No game files yet: you need your own FINAL FANTASY VII from Steam or GOG")).font(.headline).foregroundStyle(.orange)
             } else if !files.exeMatches {
                 Text(L("ไฟล์เกมในเครื่องไม่ตรงกับที่แอปนี้ถูก build มา", "The game files on this \(Device.name) don't match the ones this app was built from")).foregroundStyle(.orange)
             } else if let l = files.dataLinkedTo {
@@ -437,7 +437,7 @@ struct GameFilesBox: View {
     }
 }
 
-/// How to get the game's files onto this \(Device.name): they must come from the player's own Steam copy.
+/// How to get the game's files onto this \(Device.name): from the player's own Steam or GOG copy (the same game).
 struct GameGuideView: View {
     let close: () -> Void
     let steamcmd = """
@@ -445,12 +445,17 @@ struct GameGuideView: View {
     curl -sqL "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_osx.tar.gz" | tar zxf -
     ./steamcmd.sh +@sSteamCmdForcePlatformType windows +force_install_dir ~/FF7 +login \(L("ชื่อบัญชีSteam", "YOUR_STEAM_LOGIN")) +app_update 3837340 validate +quit
     """
+    // GOG: the offline backup installer (Windows) unpacked with innoextract; only its ff7 folder
+    let gogExtract = """
+    brew install innoextract
+    innoextract -I ff7 -d ~/FF7 ~/Downloads/setup_final_fantasy_vii_*.exe
+    """
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(L("วิธีได้ไฟล์เกม (ต้องทำก่อนเล่น)", "How to get the game files (needed before you play)")).font(.title2.bold())
-                Text(L("แอปนี้ไม่มีไฟล์เกม ต้องใช้ FINAL FANTASY VII ที่คุณซื้อบน Steam เท่านั้น (เวอร์ชันที่ขายอยู่ปัจจุบัน) ไฟล์เกมที่ใช้คือเวอร์ชัน Windows", "This app has no game files. You need FINAL FANTASY VII bought on Steam (the release on sale today); it uses the Windows version's files."))
-                step("1", L("ซื้อ FINAL FANTASY VII บน Steam", "Buy FINAL FANTASY VII on Steam"), L("ใช้บัญชี Steam ของคุณเอง เวอร์ชันอื่น (เช่น 7th Heaven 1998, GOG, App Store, PlayStation) ยังใช้ไม่ได้", "Use your own Steam account. Other releases (7th Heaven 1998, GOG, App Store, PlayStation) don't work yet."))
+                Text(L("แอปนี้ไม่มีไฟล์เกม ต้องใช้ FINAL FANTASY VII ที่คุณซื้อบน Steam หรือ GOG (เวอร์ชันที่ขายอยู่ปัจจุบัน) ไฟล์เกมที่ใช้คือเวอร์ชัน Windows", "This app has no game files. You need FINAL FANTASY VII bought on Steam or GOG (the release on sale today); it uses the Windows version's files."))
+                step("1", L("ซื้อ FINAL FANTASY VII บน Steam หรือ GOG", "Buy FINAL FANTASY VII on Steam or GOG"), L("ใช้บัญชีของคุณเอง เวอร์ชัน Steam และ GOG เป็นเกมเดียวกัน เวอร์ชันอื่น (เช่น PC 1998, App Store, PlayStation) ยังใช้ไม่ได้", "Use your own account: the Steam and GOG releases are the same game. Other releases (PC 1998, App Store, PlayStation) don't work yet."))
                 step("2", L("โหลดไฟล์เกม เลือกวิธีใดวิธีหนึ่ง", "Get the game files one of these ways"), nil)
                 VStack(alignment: .leading, spacing: 10) {
                     option(L("ก. มีคอม Windows", "A. With a Windows PC"), L("ติดตั้งเกมใน Steam → คลิกขวาที่เกม → Manage → Browse local files → ก๊อปโฟลเดอร์ “FINAL FANTASY VII Steam Edition” ทั้งโฟลเดอร์ (ประมาณ 3.5 GB) มาไว้ใน Mac ผ่านไดรฟ์ภายนอกหรือแชร์ไฟล์ จะวางไว้ที่ Downloads หรือในไดรฟ์ภายนอกก็ได้", "Install the game in Steam → right-click it → Manage → Browse local files → copy the whole “FINAL FANTASY VII Steam Edition” folder (about 3.5 GB) to the Mac over an external drive or file sharing. Downloads or an external drive are fine."))
@@ -465,9 +470,19 @@ struct GameGuideView: View {
                             #endif
                         }
                     }
+                    VStack(alignment: .leading, spacing: 6) {
+                        option(L("ง. GOG บน Mac (ตัวติดตั้งสำรองแบบออฟไลน์)", "D. GOG on the Mac (the offline backup installer)"), L("ในคลังเกม GOG บนเว็บ เลือก FINAL FANTASY VII → Windows → โหลด “Offline backup game installers” ทั้งสองไฟล์ (.exe และ .bin) ไว้ใน Downloads แล้ววางคำสั่งนี้ใน Terminal (ต้องมี Homebrew) ไฟล์เกมจะไปอยู่ที่ ~/FF7 หรือจะติดตั้งตัวติดตั้งของ GOG ใน CrossOver / Whisky ก็ได้", "In your GOG library on the web, pick FINAL FANTASY VII → Windows → download both “Offline backup game installers” files (.exe and .bin) to Downloads, then paste this in Terminal (needs Homebrew). The game goes to ~/FF7. Or run GOG's installer in CrossOver / Whisky."))
+                        Text(gogExtract).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+                            .padding(8).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 6).fill(.quaternary))
+                        Button(L("ก๊อปคำสั่ง", "Copy the command")) {
+                            #if os(macOS)
+                            NSPasteboard.general.clearContents(); NSPasteboard.general.setString(gogExtract, forType: .string)
+                            #endif
+                        }
+                    }
                 }
                 .padding(.leading, 34)
-                step("3", L("กด “ค้นหา FF7 ในเครื่อง” แล้วกด “นำเข้า”", "Press “Find FF7 on this \(Device.name)”, then “Import”"), L("แอปจะค้นใน Steam, CrossOver, Whisky, ~/FF7, Downloads, Desktop, Documents และไดรฟ์ภายนอกที่เสียบอยู่ (macOS อาจถามสิทธิ์เข้าถึงโฟลเดอร์ ให้กดอนุญาต) ไฟล์จะถูกก๊อปมาเก็บในแอป หลังนำเข้าแล้วลบโฟลเดอร์ต้นทางได้", "The app looks in Steam, CrossOver, Whisky, ~/FF7, Downloads, Desktop, Documents and connected external drives (macOS may ask for access to a folder; allow it). The files are copied into the app; you can delete the source folder afterwards."))
+                step("3", L("กด “ค้นหา FF7 ในเครื่อง” แล้วกด “นำเข้า”", "Press “Find FF7 on this \(Device.name)”, then “Import”"), L("แอปจะค้นใน Steam, GOG, CrossOver, Whisky, ~/FF7, Downloads, Desktop, Documents และไดรฟ์ภายนอกที่เสียบอยู่ (macOS อาจถามสิทธิ์เข้าถึงโฟลเดอร์ ให้กดอนุญาต) ไฟล์จะถูกก๊อปมาเก็บในแอป หลังนำเข้าแล้วลบโฟลเดอร์ต้นทางได้", "The app looks in Steam, GOG, CrossOver, Whisky, ~/FF7, Downloads, Desktop, Documents and connected external drives (macOS may ask for access to a folder; allow it). The files are copied into the app; you can delete the source folder afterwards."))
                 Divider()
                 Text(L("ห้ามแชร์ไฟล์เกมหรือแอปที่ build แล้วให้คนอื่น ทุกคนต้องใช้เกมที่ซื้อเอง", "Don't share the game files or the built app: everyone needs a game they bought")).font(.callout).foregroundStyle(.secondary)
                 HStack { Spacer(); Button(L("ปิด", "Close"), action: close).keyboardShortcut(.defaultAction) }
