@@ -437,6 +437,13 @@ for _vs in ('../misc/FFNx.vert', '../misc/FFNx.lighting.vert'):
 # pointer into guest memory through GPTR (recomp_types.h; the same number in the flat builds).
 import re as _re
 _EXT_PTR = _re.compile(r'^(\s*(?:ff7|common)_externals\.\w+(?:\[[^\]]*\])?\s*=\s*\((?:const\s+)?[A-Za-z_][\w<>: ]*\s*\*+\s*\))\s*(?!GPTR\()(.+?);(\s*(?://.*)?)$')
+# The day / night cycle's addresses (FFNx.time.toml, set by mods such as Echo-S 7) are game
+# addresses: guest pointers through GPTR, or the offset build (Apple silicon, iOS) reads the host's
+# unmapped low memory and crashes the moment the cycle runs.
+EDITS.append(('ff7/time.cpp', '(byte*)(std::strtol(str.data(), nullptr, 16))',
+              '(byte*)GPTR((uint32_t)std::strtol(str.data(), nullptr, 16))', 'all'))
+
+
 def guest_pointer_pass():
     total = 0
     for name in ('ff7_data.h', 'externals_102_us.h', 'externals_102_fr.h', 'externals_102_de.h', 'externals_102_sp.h'):
