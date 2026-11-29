@@ -20,6 +20,12 @@ by <a href="https://github.com/goodjoeth">Good JOE</a> · the macOS port of
   <img src="docs/images/mac/launcher-settings.jpg" width="49%" alt="Settings">
 </p>
 
+<p align="center">
+  <img src="docs/images/mac/launcher-mod-options.jpg" width="80%" alt="Mod options: every choice's picture side by side">
+  <br><b>New in 1.3:</b> see every mod option before you pick it. Each choice's picture sits side by side;
+  hover over one to see it large, click it to pick it.
+</p>
+
 
 ## What you get
 

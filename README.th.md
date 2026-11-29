@@ -8,6 +8,11 @@ FINAL FANTASY VII (เวอร์ชัน Steam หรือ GOG) เป็น
 > `ff7_en.exe` **ของคุณ** และ compile บน Mac **ของคุณ** เท่านั้น **ห้ามแชร์แอปที่ build แล้ว** เพราะมีโค้ดที่แปลงมาจากเกม
 > ไม่เกี่ยวข้องกับ Square Enix
 
+<p align="center">
+  <img src="docs/images/mac/launcher-mod-options.jpg" width="80%" alt="ตั้งค่าม็อด: ภาพทุกตัวเลือกเรียงกัน">
+  <br><b>ใหม่ใน 1.3:</b> เห็นภาพทุกตัวเลือกของม็อดก่อนเลือก ชี้เมาส์เพื่อดูภาพใหญ่ คลิกเพื่อเลือก
+</p>
+
 ### ได้อะไร
 - เกมรันแบบ native ไม่ใช้ Wine/CrossOver (โค้ดเกมถูกแปลงเป็น C ภาพผ่าน FFNx บน Metal บน Apple silicon เป็นแอป arm64 แท้ ไม่ใช้ Rosetta บน Mac Intel เป็นแอป Intel)
 - Launcher ภาษาอังกฤษหรือไทย (เปลี่ยนได้ในหน้าตั้งค่า): ตั้งค่า (4:3, 16:9, 16:10, **21:9**, ความละเอียด, 30/60/120 FPS, ฟิลเตอร์ CRT, สี NTSC-J, การสั่นของจอย, ตัวช่วยเล่น), ค้นหาและดาวน์โหลดม็อดจาก catalog ของ 7th Heaven, จัดการม็อดพร้อมภาพตัวอย่างตัวเลือก, นำเข้า/ส่งออกเซฟ (PC, memory card ของ DuckStation/RetroArch/ePSXe), save state, achievement (ออฟไลน์ และ Steam ผ่าน QR), เลือกจอที่เล่น (รวม AirPlay แบบจอแยก)
