@@ -56,7 +56,7 @@ GJ Materia แปลงครั้งเดียวล่วงหน้าบ
 - **pcrecomp** (sp00nznet): ตัวแปลงโค้ดเกม (static recompiler)
 - **ชุมชน Qhimm, Tsunamods และผู้สร้างม็อดทุกคน** เช่น Bonez (Finishing Touch), Chrysalis (Enhanced Stock UI), Ninostyle, Satsuki Yatoshi (SYW), KWRRK (IFRIT), ทีม Cosmos และทุกคนใน catalog ฝากสนับสนุนพวกเขาด้วย
 - **ไลบรารี**: bgfx, FFmpeg, SDL, rcheevos, capstone และอื่นๆ
-- **ผู้เล่นทุกคนที่ช่วยทดสอบและรายงานปัญหา** และ **u/Chewing_Character** ที่ส่งเกมเวอร์ชัน GOG มาให้ทดสอบจนรองรับ GOG ได้
+- **ผู้เล่นทุกคนที่ช่วยทดสอบและรายงานปัญหา** และ **u/Chewing_Character** ที่ส่งเกมเวอร์ชัน GOG มาให้ทดสอบจนรองรับ GOG ได้ และ **@passerin** ที่เสนอไอเดียภาพพรีวิวตัวเลือกม็อดเรียงกัน
 - **Square Enix** ผู้สร้าง FINAL FANTASY VII ซื้อเกมบน Steam หรือ GOG เพื่อสนับสนุน
 
 ### ขั้นแรก: ไฟล์เกมของคุณ (ต้องทำก่อน)

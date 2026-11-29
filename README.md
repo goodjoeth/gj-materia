@@ -235,7 +235,8 @@ None of this would exist without the people who have kept FF7 on PC alive for ye
 * **The libraries**: bgfx (Branimir Karadžić), FFmpeg, SDL, rcheevos, capstone and the others in
   `tools/fetch_deps*.sh`.
 * **The players who test and report**, and **u/Chewing_Character**, who gifted a GOG copy so GOG
-  support could be tested.
+  support could be tested, and **@passerin**, whose idea gave the mod options their side-by-side
+  previews.
 * **Square Enix**, for FINAL FANTASY VII. Buy the game on Steam or GOG.
 
 GJ Materia was put together by Good JOE, with an AI coding agent (Claude, in Claude Code) writing
