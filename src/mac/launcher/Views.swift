@@ -872,6 +872,7 @@ struct ModDetail: View {
     let library: ModLibrary
     @State private var tab = Int(ProcessInfo.processInfo.environment["FF7_LAUNCHER_TAB"] ?? "") ?? 0   // tests
     @State private var focus: String?          // the option the preview shows
+    @State private var hover: Int?             // a choice under the pointer: the big preview shows it
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -928,19 +929,22 @@ struct ModDetail: View {
         let opts = mod.info?.options ?? []
         let f = focus ?? opts.first?.id
         let fo = opts.first { $0.id == f }
-        let previewURL: URL? = fo.flatMap { o in ex.optionPreview["\(o.id.lowercased())=\(mod.value(of: o))"] ?? ex.optionPreview[o.id.lowercased()] } ?? ex.preview
+        let shown = fo.map { hover ?? mod.value(of: $0) }
+        let previewURL: URL? = fo.flatMap { o in ex.optionPreview["\(o.id.lowercased())=\(shown ?? 0)"] ?? ex.optionPreview[o.id.lowercased()] } ?? ex.preview
+        let choices = fo.map { choicePreviews(ex, $0) } ?? []
         return Group {
             if opts.isEmpty {
                 Text(L("ม็อดนี้ไม่มีตัวเลือกให้ตั้งค่า", "This mod has no options")).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 HStack(alignment: .top, spacing: 0) {
-                    List(opts, selection: Binding(get: { f }, set: { focus = $0 })) { o in
+                    List(opts, selection: Binding(get: { f }, set: { focus = $0; hover = nil })) { o in
                         OptionRow(mod: mod, option: o, library: library).tag(o.id)
                     }
                     .frame(minWidth: 320)
                     Divider()
                     VStack(alignment: .leading, spacing: 10) {
-                        LocalImage(url: previewURL).frame(maxWidth: .infinity, maxHeight: 260)
+                        LocalImage(url: previewURL).frame(maxWidth: .infinity, minHeight: 110, maxHeight: 260).layoutPriority(1)
+                        if let o = fo, choices.count > 1 { choiceStrip(o, choices) }
                         if let o = fo {
                             Text(o.name).font(.headline)
                             if !o.description.isEmpty { ScrollView { Text(o.description).font(.callout).frame(maxWidth: .infinity, alignment: .leading) } }
@@ -951,6 +955,45 @@ struct ModDetail: View {
                     .padding().frame(minWidth: 280)
                 }
             }
+        }
+    }
+}
+
+extension ModDetail {
+    /// The option's choices that have their own picture (the mod's PreviewFile for each value).
+    func choicePreviews(_ ex: ModExtras, _ o: ModInfo.Option) -> [(value: Int, name: String, url: URL)] {
+        let id = o.id.lowercased()
+        let vals: [ModInfo.Value] = o.type.lowercased() == "bool"
+            ? [.init(value: 0, name: L("ปิด", "Off")), .init(value: 1, name: L("เปิด", "On"))] : o.values
+        return vals.compactMap { v in
+            ex.optionPreview["\(id)=\(v.value)"].map { (v.value, v.name.isEmpty ? String(v.value) : v.name, $0) }
+        }
+    }
+
+    /// Every choice side by side: point at one to see it big, click it to pick it (no need to start the game).
+    func choiceStrip(_ o: ModInfo.Option, _ choices: [(value: Int, name: String, url: URL)]) -> some View {
+        let current = mod.value(of: o)
+        return ScrollView(.horizontal) {
+            HStack(alignment: .top, spacing: 8) {
+                ForEach(choices, id: \.value) { c in
+                    Button { library.setOption(mod, o.id, c.value); hover = nil } label: {
+                        VStack(spacing: 4) {
+                            LocalImage(url: c.url).frame(width: 96, height: 60)
+                                .overlay(RoundedRectangle(cornerRadius: 6).stroke(c.value == current ? Theme.gold : .clear, lineWidth: 2))
+                            Text(c.name).font(.caption).lineLimit(2).multilineTextAlignment(.center)
+                                .foregroundStyle(c.value == current ? Theme.gold : .secondary)
+                        }
+                        .frame(width: 100)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    #if os(macOS)
+                    .onHover { inside in if inside { hover = c.value } else if hover == c.value { hover = nil } }
+                    #endif
+                    .help(c.name)
+                }
+            }
+            .padding(.vertical, 2)
         }
     }
 }
