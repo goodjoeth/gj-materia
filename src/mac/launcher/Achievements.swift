@@ -40,7 +40,7 @@ enum Achievements {
 
 struct AchievementsView: View {
     @ObservedObject var steam: SteamLink
-    @State private var tab = 0
+    @ViewState private var tab = 0
     var body: some View {
         VStack(spacing: 0) {
             Picker("", selection: $tab) {
@@ -56,7 +56,7 @@ struct AchievementsView: View {
 
 struct SteamView: View {
     @ObservedObject var steam: SteamLink
-    @State private var revealHidden = false
+    @ViewState private var revealHidden = false
     var body: some View {
         List {
             Section {
@@ -121,7 +121,7 @@ struct SteamView: View {
 }
 
 struct LocalAchievementsView: View {
-    @State private var list = Achievements.load()
+    @ViewState private var list = Achievements.load()
     var body: some View {
         let got = list.filter { $0.unlocked != nil }
         List {

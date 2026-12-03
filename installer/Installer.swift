@@ -10,6 +10,10 @@ import SwiftUI
 import AppKit
 import CryptoKit
 
+/// SwiftUI's State wrapper by another name: `@State` is also a macro from the macOS 27 SDK, and its plugin
+/// comes only with Xcode (see src/mac/launcher/Theme.swift).
+typealias ViewState = SwiftUI.State
+
 // MARK: languages (Thai when the Mac's first language is Thai, else English)
 
 let thai = (Locale.preferredLanguages.first ?? "").hasPrefix("th")
@@ -379,7 +383,7 @@ let crimson = Color(red: 0.72, green: 0.06, blue: 0.1)
 
 struct InstallerView: View {
     @ObservedObject var inst: Installer
-    @State private var showLog = false
+    @ViewState private var showLog = false
 
     var body: some View {
         VStack(spacing: 16) {

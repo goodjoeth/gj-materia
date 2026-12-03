@@ -54,7 +54,7 @@ struct TVModeView: View {
     @ObservedObject var library: ModLibrary
     @ObservedObject var pad: PadInput
     let close: () -> Void
-    @State private var focus = 0
+    @ViewState private var focus = 0
 
     enum Row { case play(String, String, String), setting(String, () -> String, (Int) -> Void), mod(InstalledMod), leave }
 

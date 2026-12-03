@@ -88,10 +88,10 @@ struct Keymap: Equatable {
 /// The Controls page's keyboard section: each button's keys; "เปลี่ยน" waits for the next key.
 struct KeymapEditor: View {
     @Binding var map: Keymap
-    @State private var waiting: String?
-    @State private var note: String?
+    @ViewState private var waiting: String?
+    @ViewState private var note: String?
     #if os(macOS)
-    @State private var monitor: Any?
+    @ViewState private var monitor: Any?
     #endif
 
     var body: some View {

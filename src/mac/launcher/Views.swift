@@ -137,8 +137,8 @@ struct BytesDocument: FileDocument {
 struct LauncherView: View {
     @ObservedObject var state: LauncherState
     @ObservedObject var downloads: Downloads
-    @State private var pane: Pane? = Pane.allCases.first { $0.icon == ProcessInfo.processInfo.environment["FF7_LAUNCHER_PANE"] } ?? .play
-    @State private var tvMode = ProcessInfo.processInfo.environment["FF7_LAUNCHER_TV"] != nil
+    @ViewState private var pane: Pane? = Pane.allCases.first { $0.icon == ProcessInfo.processInfo.environment["FF7_LAUNCHER_PANE"] } ?? .play
+    @ViewState private var tvMode = ProcessInfo.processInfo.environment["FF7_LAUNCHER_TV"] != nil
 
     var body: some View {
         ZStack {
@@ -223,7 +223,7 @@ struct UpdatesBanner: View {
     @ObservedObject var catalog: Catalog
     @ObservedObject var library: ModLibrary
     @ObservedObject var downloads: Downloads
-    @State private var open = false
+    @ViewState private var open = false
     var body: some View {
         let ups = catalog.updates(library).filter { downloads.jobs[$0.id] == nil }
         if !ups.isEmpty {
@@ -303,8 +303,8 @@ struct PlayView: View {
     @ObservedObject var state: LauncherState
     @ObservedObject var library: ModLibrary
     @Environment(\.openURL) private var openURL
-    @State private var reportDoc: BytesDocument?
-    @State private var reportError: String?
+    @ViewState private var reportDoc: BytesDocument?
+    @ViewState private var reportError: String?
 
     var body: some View {
         VStack(spacing: 18) {
@@ -385,8 +385,8 @@ struct PlayView: View {
 
 struct GameFilesBox: View {
     @ObservedObject var files: GameFiles
-    @State private var picking = false
-    @State private var showGuide = ProcessInfo.processInfo.environment["FF7_LAUNCHER_GUIDE"] != nil   // tests
+    @ViewState private var picking = false
+    @ViewState private var showGuide = ProcessInfo.processInfo.environment["FF7_LAUNCHER_GUIDE"] != nil   // tests
     var body: some View {
         VStack(spacing: 10) {
             if !Paths.gameReady {
@@ -667,12 +667,12 @@ struct SettingsView: View {
 struct MyModsView: View {
     @ObservedObject var library: ModLibrary
     var gameFiles: GameFiles? = nil
-    @State private var reliftSheet = false
-    @State private var selected: InstalledMod.ID? = ProcessInfo.processInfo.environment["FF7_LAUNCHER_MOD"]   // tests
-    @State private var search = ""
-    @State private var conflicts: String?
-    @State private var importing = false
-    @State private var confirmRemove = false
+    @ViewState private var reliftSheet = false
+    @ViewState private var selected: InstalledMod.ID? = ProcessInfo.processInfo.environment["FF7_LAUNCHER_MOD"]   // tests
+    @ViewState private var search = ""
+    @ViewState private var conflicts: String?
+    @ViewState private var importing = false
+    @ViewState private var confirmRemove = false
 
     var shown: [InstalledMod] {
         search.isEmpty ? library.mods : library.mods.filter {
@@ -686,7 +686,7 @@ struct MyModsView: View {
 
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var hsc
-    @State private var showDetail = false
+    @ViewState private var showDetail = false
 
     /// iPhone / iPad: a list (a Table shows only its first column on a phone), the details below
     /// on an iPad, in a sheet on an iPhone.
@@ -870,9 +870,9 @@ struct MyModsView: View {
 struct ModDetail: View {
     @ObservedObject var mod: InstalledMod
     let library: ModLibrary
-    @State private var tab = Int(ProcessInfo.processInfo.environment["FF7_LAUNCHER_TAB"] ?? "") ?? 0   // tests
-    @State private var focus: String?          // the option the preview shows
-    @State private var hover: Int?             // a choice under the pointer: the big preview shows it
+    @ViewState private var tab = Int(ProcessInfo.processInfo.environment["FF7_LAUNCHER_TAB"] ?? "") ?? 0   // tests
+    @ViewState private var focus: String?          // the option the preview shows
+    @ViewState private var hover: Int?             // a choice under the pointer: the big preview shows it
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -1020,10 +1020,10 @@ struct CatalogView: View {
     @ObservedObject var catalog: Catalog
     @ObservedObject var downloads: Downloads
     @ObservedObject var library: ModLibrary
-    @State private var search = ""
-    @State private var category = ""
-    @State private var selected: String?
-    @State private var onlyUpdates = false
+    @ViewState private var search = ""
+    @ViewState private var category = ""
+    @ViewState private var selected: String?
+    @ViewState private var onlyUpdates = false
 
     var filtered: [CatalogMod] {
         let ups = onlyUpdates ? Set(catalog.updates(library).map { $0.id }) : []
@@ -1045,7 +1045,7 @@ struct CatalogView: View {
 
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var hsc
-    @State private var showDetail = false
+    @ViewState private var showDetail = false
 
     /// iPhone / iPad: the list full width, the details beside it on an iPad, in a sheet on an iPhone.
     var content: some View {
@@ -1274,16 +1274,16 @@ struct DownloadsView: View {
 struct SavesView: View {
     @ObservedObject var cloud: CloudSaves
     @Environment(\.openURL) private var openURL
-    @State private var files: [FF7Save.File] = FF7Save.list()
-    @State private var states: [SaveStates.Slot] = SaveStates.all()
-    @State private var current = SaveStates.current
-    @State private var message: String?
-    @State private var importing = false
-    @State private var importingState: Int?
-    @State private var exportDoc: BytesDocument?
-    @State private var exportName = ""
-    @State private var confirmDelete: (() -> Void)?
-    @State private var pickingCloud = false
+    @ViewState private var files: [FF7Save.File] = FF7Save.list()
+    @ViewState private var states: [SaveStates.Slot] = SaveStates.all()
+    @ViewState private var current = SaveStates.current
+    @ViewState private var message: String?
+    @ViewState private var importing = false
+    @ViewState private var importingState: Int?
+    @ViewState private var exportDoc: BytesDocument?
+    @ViewState private var exportName = ""
+    @ViewState private var confirmDelete: (() -> Void)?
+    @ViewState private var pickingCloud = false
 
     var body: some View {
         Form {
@@ -1413,7 +1413,7 @@ struct SavesView: View {
 // MARK: Controls
 
 struct ControlsView: View {
-    @State private var map = Keymap.load()
+    @ViewState private var map = Keymap.load()
     var rows: [(String, String, String)] {
         let k = { (n: String) in map.text(n) }
         return [

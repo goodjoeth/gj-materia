@@ -6,6 +6,11 @@ import SwiftUI
 import AppKit
 #endif
 
+/// SwiftUI's State property wrapper by another name. From the macOS 27 SDK, `@State` is also a macro
+/// whose plugin comes only with Xcode, so with only the Command Line Tools `@State` fails to build
+/// ("plugin for module 'SwiftUIMacros' not found"). The wrapper itself is unchanged: use `@ViewState`.
+typealias ViewState = SwiftUI.State
+
 enum Theme {
     static let gold = Color(red: 0.93, green: 0.72, blue: 0.32)
     static let goldLight = Color(red: 1.0, green: 0.9, blue: 0.6)
