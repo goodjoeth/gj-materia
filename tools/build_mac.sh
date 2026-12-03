@@ -68,6 +68,8 @@ ARCH="${FF7_ARCH:-$([ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] && echo
 FFMPEG_DIR="build/ffmpeg-mac$([ "$ARCH" = arm64 ] && echo -arm64 || true)"
 
 step "1/8 checking the tools"
+case "$ROOT" in *:*) die "This folder's path has a ':' in it (a '/' in a folder name in Finder): $ROOT
+The build tools take ':' as a separator. Rename that folder (or move this one) and run this again." ;; esac
 xcode-select -p >/dev/null 2>&1 || die "Xcode Command Line Tools are missing: run  xcode-select --install"
 command -v cmake >/dev/null || die "cmake is missing: brew install cmake"
 command -v ninja >/dev/null || die "ninja is missing: brew install ninja"

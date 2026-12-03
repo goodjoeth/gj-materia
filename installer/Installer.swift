@@ -515,6 +515,13 @@ struct InstallerView: View {
         p.message = L("เลือกที่เก็บซอร์สและไฟล์ build (ต้องการพื้นที่ ~15 GB และเก็บไว้ใช้ตอนทำให้ม็อดเร็วขึ้น)",
                       "Where to keep the source and build files (~15 GB; kept for “Make mods faster”)")
         guard p.runModal() == .OK, let u = p.url else { return }
+        // a "/" in a Finder name is ":" in the path, and the build tools take ':' as a separator
+        if u.path.contains(":") {
+            let a = NSAlert(); a.messageText = L("ชื่อโฟลเดอร์มีเครื่องหมาย /", "A folder name here has a “/” in it")
+            a.informativeText = L("เครื่องมือ build ใช้ path นี้ไม่ได้: เปลี่ยนชื่อโฟลเดอร์ใน Finder หรือเลือกที่อื่น\n\(u.path)",
+                                  "The build tools can't use this path: rename the folder in Finder or choose another place.\n\(u.path)")
+            a.runModal(); return
+        }
         inst.workDir = u.lastPathComponent == "GJMateria" ? u : u.appendingPathComponent("GJMateria")
     }
 
