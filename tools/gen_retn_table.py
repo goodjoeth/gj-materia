@@ -19,6 +19,7 @@ CATALOG = os.environ.get('FF7_CATALOG') or os.path.join(ROOT, 'analysis', 'catal
 EXE = os.environ.get('FF7_EXE') or os.path.join(ROOT, 'game', 'ff7_en.exe')
 OUT = os.environ.get('FF7_RETN_OUT') or os.path.join(ROOT, 'generated', 'recomp', 'recomp_retn.c')   # env: the on-device build
 sys.path.insert(0, os.path.join(ROOT, 'external', 'pcrecomp', 'tools', 'pe'))
+sys.path.insert(0, os.path.join(ROOT, 'external', 'deps', 'pefile'))   # pinned pefile (not PYTHONPATH: it splits at ':')
 
 
 def main():

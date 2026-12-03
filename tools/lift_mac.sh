@@ -8,7 +8,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 # a step that fails says so, with the end of its log (the installer's log shows only this output)
 trap 'rc=$?; echo "the lift failed (line $LINENO, exit $rc):" >&2; for f in build/retn.log build/lift_*.log; do [ -s "$f" ] && { echo "--- $f" >&2; tail -15 "$f" >&2; }; done; exit $rc' ERR
-export PYTHONPATH="$ROOT/external/deps/pefile${PYTHONPATH:+:$PYTHONPATH}"
+# the scripts find the pinned pefile themselves (PYTHONPATH would split a folder name holding ':')
 N=$(sysctl -n hw.ncpu); [ "$N" -gt 8 ] && N=8
 NEW=generated/recomp.new
 rm -rf "$NEW" && mkdir -p "$NEW" build

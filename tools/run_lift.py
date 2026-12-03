@@ -36,6 +36,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PCRECOMP = os.environ.get("PCRECOMP", os.path.normpath(os.path.join(HERE, "..", "external", "pcrecomp")))
 for sub in ("pe", "disasm", "lift"):
     sys.path.insert(0, os.path.join(PCRECOMP, "tools", sub))
+# pinned pefile (tools/fetch_deps_mac.sh). Here, not in PYTHONPATH: that splits at ':', which a folder name may hold
+sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "external", "deps", "pefile")))
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32  # noqa: E402
 from pe_analyze import analyze_pe, build_iat_map   # noqa: E402
