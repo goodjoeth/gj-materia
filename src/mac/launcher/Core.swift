@@ -138,6 +138,12 @@ enum Toml {
     /// `key = value` replaced (or appended).
     /// "Fit the screen": the game's width at a height of 480 for this screen's shape held sideways
     /// (an iPad mini ~730, an iPhone ~1044, a 16:10 Mac 768), even.
+    /// "Fit the screen" as FFNx's aspect_ratio: the wide mode (4) at the screen's width when that is
+    /// 16:9 or wider; FFNx's wide mode is made for 16:9 and up (narrower, as an iPad mini's ~730, its
+    /// battle camera and the world map's windows went wrong), so 16:10 (3) on a screen a little
+    /// narrower than 16:9, and 4:3 (0) on a 4:3 one.
+    static var fitLabel: String { fitAspect == 4 ? "\(screenWideWidth)×480" : fitAspect == 3 ? "16:10" : "4:3" }
+    static var fitAspect: Int { screenWideWidth >= 854 ? 4 : screenWideWidth >= 700 ? 3 : 0 }
     static var screenWideWidth: Int {
         #if os(iOS)
         let b = UIScreen.main.nativeBounds.size
@@ -180,9 +186,10 @@ enum Toml {
         t = set(t, "show_renderer_backend", "false")
         t = set(t, "ff7_fps_limiter", String(s.speed2x && s.fps > 3 ? 3 : s.fps))
         t = set(t, "speedhack_min", s.speed2x ? "2.0" : "1.0")
-        t = set(t, "aspect_ratio", String(s.aspect == 5 ? 4 : s.aspect))
-        t = set(t, "ff7r_wide_width", String(s.aspect == 5 ? Self.screenWideWidth : 1138))
-        t = set(t, "enable_uncrop", s.aspect != 0 ? "true" : "false")
+        let ar = s.aspect == 5 ? Self.fitAspect : s.aspect
+        t = set(t, "aspect_ratio", String(ar))
+        t = set(t, "ff7r_wide_width", String(s.aspect == 5 && ar == 4 ? Self.screenWideWidth : 1138))
+        t = set(t, "enable_uncrop", ar != 0 ? "true" : "false")
         t = set(t, "enable_vsync", s.vsync ? "true" : "false")
         t = set(t, "show_fps", s.showFps ? "true" : "false")
         t = set(t, "crt_filter", s.crt ? "true" : "false")

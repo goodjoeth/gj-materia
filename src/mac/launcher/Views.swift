@@ -555,7 +555,7 @@ struct SettingsView: View {
                     Text("16:9 Widescreen").tag(2)
                     Text("16:10").tag(3)
                     Text("21:9 Ultrawide").tag(4)
-                    Text(L("พอดีจอนี้ (\(Toml.screenWideWidth)×480)", "Fit this screen (\(Toml.screenWideWidth)×480)")).tag(5)
+                    Text(L("พอดีจอนี้ (\(Toml.fitLabel))", "Fit this screen (\(Toml.fitLabel))")).tag(5)
                     Text(L("ยืดเต็มหน้าต่าง", "Stretch to the window")).tag(1)
                 }
                 if state.settings.aspect == 4 || (state.settings.aspect == 5 && Toml.screenWideWidth > 854) {
