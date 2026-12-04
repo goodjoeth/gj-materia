@@ -583,6 +583,8 @@ struct SettingsView: View {
                 Toggle(L("Bilinear filtering (ภาพนุ่มขึ้น)", "Bilinear filtering (smoother image)"), isOn: $state.settings.bilinear)
                 Toggle(L("ฟิลเตอร์ CRT (เส้นสแกนแบบจอทีวี)", "CRT filter (TV scanlines)"), isOn: $state.settings.crt)
                 Toggle(L("สีแบบ NTSC-J (สีของ PlayStation ญี่ปุ่น)", "NTSC-J colours (the Japanese PlayStation's)"), isOn: $state.settings.ntscj)
+                Toggle(L("แสงและเงาแบบ real-time (Dynamic Lighting)", "Real-time lights and shadows (dynamic lighting)"), isOn: $state.settings.lighting)
+                    .help(L("แสงและเงาของ FFNx บนตัวละครและโมเดล 3D ในฉากเดิน ฉากต่อสู้ และ world map หนักกว่าปกติ ถ้าเกมกระตุกให้ปิด", "FFNx's lights and shadows on the characters and 3D models in fields, battles and the world map. Heavier than usual: turn it off if the game stutters."))
                 Toggle("VSync", isOn: $state.settings.vsync)
                 Toggle(L("แสดง FPS", "Show FPS"), isOn: $state.settings.showFps)
             } header: { Text(L("ภาพ", "Graphics")) } footer: {

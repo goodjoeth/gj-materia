@@ -83,6 +83,7 @@ struct Settings: Codable, Equatable {
     var speed2x = false
     var start = "title"        // title | newgame | continue
     var ntscj = false          // FFNx enable_ntscj_gamut_mode (the Japanese PlayStation's colours)
+    var lighting = false       // FFNx enable_lighting (real-time lights and shadows on the 3D models)
     var rumble = 2             // 0 off, 1 light, 2 strong (src/ffnx_port/rumble.cpp)
     var autofire = false       // hold OK to repeat it in battles
     var gilMult = 1, expMult = 1, apMult = 1
@@ -103,7 +104,7 @@ struct Settings: Codable, Equatable {
         resolutionScale = v("resolutionScale", z.resolutionScale); analog = v("analog", z.analog)
         musicVolume = v("musicVolume", z.musicVolume); sfxVolume = v("sfxVolume", z.sfxVolume)
         language = v("language", z.language); speed2x = v("speed2x", z.speed2x); start = v("start", z.start)
-        ntscj = v("ntscj", z.ntscj); rumble = v("rumble", z.rumble); autofire = v("autofire", z.autofire)
+        ntscj = v("ntscj", z.ntscj); lighting = v("lighting", z.lighting); rumble = v("rumble", z.rumble); autofire = v("autofire", z.autofire)
         gilMult = v("gilMult", z.gilMult); expMult = v("expMult", z.expMult); apMult = v("apMult", z.apMult)
         encounters = v("encounters", z.encounters); display = v("display", z.display)
         battleHud = v("battleHud", z.battleHud); boosterIcons = v("boosterIcons", z.boosterIcons)
@@ -188,6 +189,7 @@ enum Toml {
         t = set(t, "enable_bilinear", s.bilinear ? "true" : "false")
         t = set(t, "enable_antialiasing", String(s.antialiasing))
         t = set(t, "enable_ntscj_gamut_mode", s.ntscj ? "true" : "false")
+        t = set(t, "enable_lighting", s.lighting ? "true" : "false")
         // Steam achievements (src/ffnx_port/steam_android.cpp + the launcher's SteamLink): on once signed in
         t = set(t, "enable_steam_achievements", steam ? "true" : "false")
         t = set(t, "trace_achievement", steam ? "true" : "false")
