@@ -100,10 +100,10 @@ if [ ! -x external/bgfx/.build/osx-arm64/bin/shadercRelease ] && [ ! -x external
    HOSTARCH=$([ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] && echo osx-arm64 || echo osx-x64)   # an Intel Mac builds x64
    GENIE="$PWD/../bx/tools/bin/darwin/genie"
    # bx ships an arm64 macOS GENie binary; Intel hosts need an x86_64 tool.
-   if [ "$HOSTARCH" = osx-x64 ] && ! lipo -verify_arch x86_64 "$GENIE" >/dev/null 2>&1; then
+   if [ "$HOSTARCH" = osx-x64 ] && ! lipo "$GENIE" -verify_arch x86_64 >/dev/null 2>&1; then
      GENIE_REV=f7055e309a5c2bc28d7abd35960e14b9864fc5ea
      GENIE="$ROOT/build/tools/genie-$GENIE_REV-x86_64"
-     if [ ! -x "$GENIE" ] || ! lipo -verify_arch x86_64 "$GENIE" >/dev/null 2>&1; then
+     if [ ! -x "$GENIE" ] || ! lipo "$GENIE" -verify_arch x86_64 >/dev/null 2>&1; then
        mkdir -p "$ROOT/build/tools"
        (
          GENIE_SRC=$(mktemp -d "${TMPDIR:-/tmp}/gjm-genie.XXXXXX")
@@ -111,7 +111,7 @@ if [ ! -x external/bgfx/.build/osx-arm64/bin/shadercRelease ] && [ ! -x external
          git clone -q --no-checkout https://github.com/bkaradzic/GENie.git "$GENIE_SRC"
          git -C "$GENIE_SRC" checkout -q --detach "$GENIE_REV"
          make -C "$GENIE_SRC" -j"$(sysctl -n hw.ncpu)" ARCH="-arch x86_64" CC=clang >/dev/null
-         lipo -verify_arch x86_64 "$GENIE_SRC/bin/darwin/genie"
+         lipo "$GENIE_SRC/bin/darwin/genie" -verify_arch x86_64
          install -m 755 "$GENIE_SRC/bin/darwin/genie" "$GENIE"
        )
      fi
