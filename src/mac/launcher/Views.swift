@@ -526,7 +526,7 @@ struct ReliftView: View {
                 Spacer()
                 Button(L("ปิด", "Close"), action: close)
                 Button(L("เริ่ม", "Start")) { files.reliftMods() }.buttonStyle(.borderedProminent).disabled(files.busy != nil)
-                if files.message?.contains(L("เปิดแอปใหม่", "Reopen the app")) == true { Button(L("ปิดแอป", "Quit")) { NSApp.terminate(nil) } }
+                if files.relifted { Button(L("เปิดแอปใหม่", "Reopen the app")) { Lang.reopenApp() } }
             }
         }
         .padding(20).macFrame(width: 640)

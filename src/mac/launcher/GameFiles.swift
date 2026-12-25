@@ -12,6 +12,8 @@ final class GameFiles: ObservableObject {
     @Published var progress: Double = 0
     @Published var message: String?
     @Published var log: [String] = []
+    /// The mods' code was lifted into the app: it applies once the app is reopened.
+    @Published var relifted = false
 
     static var bundled: URL? { Bundle.main.resourceURL?.appendingPathComponent("ffnx") }
     nonisolated static var expectedSHA1: String? {
@@ -195,16 +197,18 @@ final class GameFiles: ObservableObject {
 
     #if os(macOS)
     /// tools/relift_mods_mac.sh: the enabled mods' code patches lifted into the app (needs the
-    /// source tree this app was built from, with its tools). The app must restart afterwards.
+    /// source tree this app was built from, with its tools). The script puts the new build in this
+    /// app's place (the Installer's copy in Applications); the app must restart afterwards.
     func reliftMods() {
         guard busy == nil, let tree = Self.sourceTree,
               Paths.fm.fileExists(atPath: tree.appendingPathComponent("tools/relift_mods_mac.sh").path) else {
             message = L("ไม่พบโฟลเดอร์ซอร์สที่ใช้ build แอปนี้", "Can't find the source folder this app was built from"); return
         }
-        busy = L("กำลัง lift โค้ดของม็อด (ประมาณ 5–10 นาที)…", "Lifting the mods' code (about 5–10 minutes)…"); log = []; message = nil
+        busy = L("กำลัง lift โค้ดของม็อด (ประมาณ 5–10 นาที)…", "Lifting the mods' code (about 5–10 minutes)…"); log = []; message = nil; relifted = false
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/bash")
-        p.arguments = ["-lc", "bash \"\(tree.path)/tools/relift_mods_mac.sh\" \"\(Paths.profile.path)\" 2>&1"]
+        p.arguments = ["-lc", "exec /bin/bash \"$0\" \"$@\" 2>&1", tree.appendingPathComponent("tools/relift_mods_mac.sh").path,
+                       Paths.profile.path, Bundle.main.bundlePath]
         let pipe = Pipe()
         p.standardOutput = pipe
         pipe.fileHandleForReading.readabilityHandler = { h in
@@ -216,7 +220,8 @@ final class GameFiles: ObservableObject {
             Task { @MainActor in
                 pipe.fileHandleForReading.readabilityHandler = nil
                 self.busy = nil
-                self.message = pr.terminationStatus == 0 ? L("เสร็จแล้ว ปิดแล้วเปิดแอปใหม่เพื่อใช้โค้ดที่ lift ใหม่", "Done. Quit and reopen the app to use the newly lifted code.") : L("lift ไม่สำเร็จ (ดูรายละเอียดด้านล่าง)", "The lift failed (details below)")
+                self.relifted = pr.terminationStatus == 0
+                self.message = self.relifted ? L("เสร็จแล้ว เปิดแอปใหม่เพื่อใช้โค้ดที่ lift ใหม่", "Done. Reopen the app to use the newly lifted code.") : L("lift ไม่สำเร็จ (ดูรายละเอียดด้านบน)", "The lift failed (details above)")
             }
         }
         do { try p.run() } catch { busy = nil; message = error.localizedDescription }

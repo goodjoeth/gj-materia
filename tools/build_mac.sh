@@ -76,6 +76,7 @@ command -v ninja >/dev/null || die "ninja is missing: brew install ninja"
 command -v python3 >/dev/null || die "python3 is missing"
 python3 -c 'import capstone' 2>/dev/null || die "Python's capstone is missing: python3 -m pip install --user capstone"
 [ "$ARCH" = x86_64 ] && [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] && { arch -x86_64 /usr/bin/true 2>/dev/null || die "Rosetta 2 is missing: softwareupdate --install-rosetta --agree-to-license"; }
+mkdir -p build && printf '%s\n' "$PATH" > build/tools-path.txt   # for tools/relift_mods_mac.sh, run by the launcher
 echo "ok (building for $ARCH)"
 
 step "2/8 toolkits and libraries (pinned, patched)"

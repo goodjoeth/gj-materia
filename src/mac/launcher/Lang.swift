@@ -16,13 +16,25 @@ enum Lang {
         UserDefaults.standard.set(thai ? "th" : "en", forKey: key)
         UserDefaults.standard.synchronize()
         #if os(macOS)
-        let cfg = NSWorkspace.OpenConfiguration()
-        cfg.createsNewApplicationInstance = true
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: cfg) { _, _ in
-            DispatchQueue.main.async { NSApp.terminate(nil) }
-        }
+        reopenApp()
         #endif
     }
+
+    #if os(macOS)
+    static func reopenApp() {
+        let cfg = NSWorkspace.OpenConfiguration()
+        cfg.createsNewApplicationInstance = true
+        // The same data folder (FF7_HOME) as this run; a normal launch has none of these.
+        cfg.environment = ProcessInfo.processInfo.environment.filter { $0.key.hasPrefix("FF7_") }
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: cfg) { _, error in
+            DispatchQueue.main.async {
+                if let error { NSApp.presentError(error); return }      // no new one: stay open
+                NSApp.windows.forEach { $0.preventsApplicationTerminationWhenModal = false }   // an open sheet refuses to quit
+                NSApp.terminate(nil)
+            }
+        }
+    }
+    #endif
 }
 
 /// The string in the chosen language.
