@@ -80,8 +80,10 @@ echo "ok (building for $ARCH)"
 
 step "2/8 toolkits and libraries (pinned, patched)"
 bash tools/fetch_deps_mac.sh | tail -1        # first: setup's FFNx edits touch a library header too
-# the externals again whenever the setup or a patch changed (an update, or a fix for a failed build)
-SETUP_KEY=$(cat tools/setup_mac.sh patches/*/*.patch tools/ffnx_edit_mac.py 2>/dev/null | shasum | cut -c1-16)
+# the externals again whenever the setup, a patch or an FFNx edit changed (an update, or a fix for a
+# failed build): every file setup_mac.sh reads, or an updated app keeps the old FFNx
+SETUP_KEY=$(cat tools/setup_mac.sh patches/*/*.patch tools/ffnx_port.py tools/ffnx_edit_android.py tools/ffnx_edit_mac.py \
+                tools/ffnx_offset_edits.json src/ffnx_port/override/* | shasum | cut -c1-16)
 [ -d external/FFNx/.git ] && [ "$(cat external/.setup-mac-done 2>/dev/null)" = "$SETUP_KEY" ] || { bash tools/setup_mac.sh; echo "$SETUP_KEY" > external/.setup-mac-done; }
 
 step "3/8 your game files"
