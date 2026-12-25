@@ -542,14 +542,48 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            settingsSection0
+            settingsSection1
+            settingsSection2
+            settingsSection3
+            settingsSection4
+            settingsSection5
+            settingsSection6
+            settingsSection7
+            settingsSection8
+        }
+        .formStyle(.grouped)
+        .navigationTitle(L("ตั้งค่า", "Settings"))
+    }
+
+    private var settingsSection0: some View {
             Section {
                 Picker("Language / ภาษา", selection: Binding(get: { Lang.thai }, set: { Lang.set(thai: $0) })) {
                     Text("English").tag(false)
                     Text("ไทย (Thai)").tag(true)
                 }
             } footer: { Text("The app reopens in the language you choose. / แอปจะเปิดใหม่เป็นภาษาที่เลือก").font(.caption) }
+    }
+
+    private var settingsSection1: some View {
             Section(L("ไฟล์เกม", "Game files")) { GameFilesBox(files: state.gameFiles).frame(maxWidth: .infinity) }
+    }
+
+    private var settingsSection2: some View {
             Section {
+                graphicsPart0
+                graphicsPart1
+                graphicsPart2
+                graphicsPart3
+                graphicsPart4
+            } header: { Text(L("ภาพ", "Graphics")) } footer: {
+                Text(L("AirPlay: เปิด AirPlay ไปที่ Apple TV/ทีวีจากศูนย์ควบคุมของ \(Device.name) แล้วเลือก “ใช้เป็นจอแยก” (ไม่ใช่ mirror) จอนั้นจะขึ้นในรายการ “จอที่ใช้เล่น” เลือกแล้วเปิด “เต็มจอเมื่อเริ่มเกม”  21:9: ฉากต่อสู้ world map และฉากที่กว้างพอจะเต็มจอ ฉากที่ฉากหลังแคบกว่าจะมีขอบดำซ้ายขวา  NTSC-J เป็นฟีเจอร์ของ FFNx (7th Heaven แค่มีปุ่มเปิด)", "AirPlay: from the \(Device.name)'s Control Center, AirPlay to the Apple TV/TV and choose “Use as Separate Display” (not mirroring); it then appears under “Display”. Pick it and turn on “Full screen at start”.  21:9: battles, the world map and wide enough scenes fill the screen; narrower backgrounds get black bars at the sides.  NTSC-J is an FFNx feature (7th Heaven only has the switch)."))
+                    .font(.caption)
+            }
+    }
+
+    @ViewBuilder
+    private var graphicsPart0: some View {
                 Picker(L("อัตราส่วนจอ", "Aspect ratio"), selection: $state.settings.aspect) {
                     Text(L("4:3 (ต้นฉบับ)", "4:3 (original)")).tag(0)
                     Text("16:9 Widescreen").tag(2)
@@ -558,6 +592,10 @@ struct SettingsView: View {
                     Text(L("พอดีจอนี้ (\(Toml.fitLabel))", "Fit this screen (\(Toml.fitLabel))")).tag(5)
                     Text(L("ยืดเต็มหน้าต่าง", "Stretch to the window")).tag(1)
                 }
+    }
+
+    @ViewBuilder
+    private var graphicsPart1: some View {
                 if state.settings.aspect == 4 || (state.settings.aspect == 5 && Toml.screenWideWidth > 854) {
                     Picker(L("แถบสถานะฉากต่อสู้ (21:9)", "Battle status bar (21:9)"), selection: $state.settings.battleHud) {
                         Text(L("ตำแหน่งแบบ 16:9 (มองง่าย)", "Where 16:9 has it (easy to see)")).tag(0)
@@ -573,24 +611,40 @@ struct SettingsView: View {
                     ForEach(NSScreen.screens.dropFirst().map { $0.localizedName }, id: \.self) { Text($0).tag($0) }
                 }
                 #endif
+    }
+
+    @ViewBuilder
+    private var graphicsPart2: some View {
                 Picker(L("ความละเอียดภายใน", "Internal resolution"), selection: $state.settings.resolutionScale) {
                     Text(L("อัตโนมัติ", "Automatic")).tag(0)
-                    ForEach(1...4, id: \.self) { Text("\($0)× (" + String(640 * $0) + "×" + String(480 * $0) + ")").tag($0) }
+                    ForEach(1...4, id: \.self) { (scale: Int) in
+                        let width: Int = 640 * scale
+                        let height: Int = 480 * scale
+                        let label: String = "\(scale)× (\(width)×\(height))"
+                        Text(verbatim: label).tag(scale)
+                    }
                 }
+    }
+
+    @ViewBuilder
+    private var graphicsPart3: some View {
                 Picker("Anti-aliasing", selection: $state.settings.antialiasing) {
                     Text(L("ปิด", "Off")).tag(0); Text("2×").tag(2); Text("4×").tag(4); Text("8×").tag(8)
                 }
                 Toggle(L("Bilinear filtering (ภาพนุ่มขึ้น)", "Bilinear filtering (smoother image)"), isOn: $state.settings.bilinear)
                 Toggle(L("ฟิลเตอร์ CRT (เส้นสแกนแบบจอทีวี)", "CRT filter (TV scanlines)"), isOn: $state.settings.crt)
                 Toggle(L("สีแบบ NTSC-J (สีของ PlayStation ญี่ปุ่น)", "NTSC-J colours (the Japanese PlayStation's)"), isOn: $state.settings.ntscj)
+    }
+
+    @ViewBuilder
+    private var graphicsPart4: some View {
                 Toggle(L("แสงและเงาแบบ real-time (Dynamic Lighting)", "Real-time lights and shadows (dynamic lighting)"), isOn: $state.settings.lighting)
                     .help(L("แสงและเงาของ FFNx บนตัวละครและโมเดล 3D ในฉากเดิน ฉากต่อสู้ และ world map หนักกว่าปกติ ถ้าเกมกระตุกให้ปิด", "FFNx's lights and shadows on the characters and 3D models in fields, battles and the world map. Heavier than usual: turn it off if the game stutters."))
                 Toggle("VSync", isOn: $state.settings.vsync)
                 Toggle(L("แสดง FPS", "Show FPS"), isOn: $state.settings.showFps)
-            } header: { Text(L("ภาพ", "Graphics")) } footer: {
-                Text(L("AirPlay: เปิด AirPlay ไปที่ Apple TV/ทีวีจากศูนย์ควบคุมของ \(Device.name) แล้วเลือก “ใช้เป็นจอแยก” (ไม่ใช่ mirror) จอนั้นจะขึ้นในรายการ “จอที่ใช้เล่น” เลือกแล้วเปิด “เต็มจอเมื่อเริ่มเกม”  21:9: ฉากต่อสู้ world map และฉากที่กว้างพอจะเต็มจอ ฉากที่ฉากหลังแคบกว่าจะมีขอบดำซ้ายขวา  NTSC-J เป็นฟีเจอร์ของ FFNx (7th Heaven แค่มีปุ่มเปิด)", "AirPlay: from the \(Device.name)'s Control Center, AirPlay to the Apple TV/TV and choose “Use as Separate Display” (not mirroring); it then appears under “Display”. Pick it and turn on “Full screen at start”.  21:9: battles, the world map and wide enough scenes fill the screen; narrower backgrounds get black bars at the sides.  NTSC-J is an FFNx feature (7th Heaven only has the switch)."))
-                    .font(.caption)
-            }
+    }
+
+    private var settingsSection3: some View {
             Section(L("ความเร็ว", "Speed")) {
                 Picker("Frame rate", selection: $state.settings.fps) {
                     Text(L("ต้นฉบับ", "Original")).tag(0)
@@ -601,6 +655,9 @@ struct SettingsView: View {
                 }
                 Toggle(L("เร่งความเร็ว 2× ตั้งแต่เริ่ม", "2× speed from the start"), isOn: $state.settings.speed2x)
             }
+    }
+
+    private var settingsSection4: some View {
             Section(L("เสียง", "Sound")) {
                 LabeledContent(L("เพลง \(state.settings.musicVolume)%", "Music \(state.settings.musicVolume)%")) {
                     Slider(value: Binding(get: { Double(state.settings.musicVolume) }, set: { state.settings.musicVolume = Int($0) }), in: 0...100, step: 5)
@@ -609,6 +666,9 @@ struct SettingsView: View {
                     Slider(value: Binding(get: { Double(state.settings.sfxVolume) }, set: { state.settings.sfxVolume = Int($0) }), in: 0...100, step: 5)
                 }
             }
+    }
+
+    private var settingsSection5: some View {
             Section {
                 // each style as it looks over the game, all three modes on
                 HStack(spacing: 10) {
@@ -634,6 +694,9 @@ struct SettingsView: View {
             } header: { Text(L("ไอคอนโหมดพิเศษ (มุมขวาบนระหว่างเล่น)", "Special-mode icons (top right while playing)")) } footer: {
                 Text(L("ขึ้นเมื่อเปิดโหมดเร่งความเร็ว ปิดการเจอศัตรู หรือ Battle enhancement (กด L3 แล้วตามด้วยปุ่ม) มีผลตอนเริ่มเกมครั้งถัดไป", "Shown while speed-up, no random battles or Battle enhancement is on (L3, then a button). Takes effect the next time the game starts.")).font(.caption)
             }
+    }
+
+    private var settingsSection6: some View {
             Section {
                 Picker(L("การสั่นของจอย", "Controller rumble"), selection: $state.settings.rumble) {
                     Text(L("ปิด", "Off")).tag(0); Text(L("เบา", "Light")).tag(1); Text(L("แรง", "Strong")).tag(2)
@@ -644,6 +707,9 @@ struct SettingsView: View {
                 Text(L("สั่นเมื่อโจมตีโดนหรือโดนโจมตี (เวทมนตร์ มนตร์อสูร และ Limit Break ที่แรงจะสั่นหนักกว่า) และเมื่อฉากสั่น  ใช้กับจอยที่รองรับการสั่นบน Mac (DualSense, DualShock 4, Xbox)", "Rumbles when you hit or get hit (strong magic, summons and Limit Breaks harder) and when the screen shakes. Works with controllers that rumble on the Mac (DualSense, DualShock 4, Xbox)."))
                     .font(.caption)
             }
+    }
+
+    private var settingsSection7: some View {
             Section(L("เกม", "Game")) {
                 Picker(L("ภาษา", "Language"), selection: $state.settings.language) {
                     Text("English").tag(1); Text("Français").tag(2); Text("Deutsch").tag(3); Text("Español").tag(4)
@@ -653,14 +719,14 @@ struct SettingsView: View {
                 Picker(L("EXP ที่ได้", "EXP gained"), selection: $state.settings.expMult) { ForEach(mults, id: \.self) { Text("\($0)×").tag($0) } }
                 Picker(L("AP ที่ได้", "AP gained"), selection: $state.settings.apMult) { ForEach(mults, id: \.self) { Text("\($0)×").tag($0) } }
             }
+    }
+
+    private var settingsSection8: some View {
             Section {
                 Text(L("ค่าทั้งหมดจะถูกเขียนลง FFNx.toml ตอนกดเล่น ม็อดที่มีค่า FFNx ของตัวเองอาจทับบางค่า (ยกเว้นความละเอียดที่เลือกเอง)", "Everything is written to FFNx.toml when you press Play. Mods with their own FFNx settings may override some of them (except a resolution you chose)."))
                     .font(.footnote).foregroundStyle(.secondary)
                 Button(L("คืนค่าเริ่มต้น", "Reset to defaults")) { state.settings = Settings() }
             }
-        }
-        .formStyle(.grouped)
-        .navigationTitle(L("ตั้งค่า", "Settings"))
     }
 }
 

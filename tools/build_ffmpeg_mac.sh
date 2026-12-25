@@ -10,7 +10,7 @@ ARCH="${FF7_ARCH:-x86_64}"                     # FF7_ARCH=arm64: the native Appl
 case "$ARCH" in
   ios)     OUT="$ROOT/build/ffmpeg-ios";     ARCH=arm64; SDK=iphoneos;        MIN="-miphoneos-version-min=16.0" ;;
   ios-sim) OUT="$ROOT/build/ffmpeg-ios-sim"; ARCH=arm64; SDK=iphonesimulator; MIN="-mios-simulator-version-min=16.0" ;;
-  *)       OUT="$ROOT/build/ffmpeg-mac$([ "$ARCH" = arm64 ] && echo -arm64)"; SDK=macosx; MIN="-mmacosx-version-min=12.0" ;;
+  *)       OUT="$ROOT/build/ffmpeg-mac$([ "$ARCH" = arm64 ] && echo -arm64 || true)"; SDK=macosx; MIN="-mmacosx-version-min=12.0" ;;
 esac
 SYSROOT="$(xcrun --sdk $SDK --show-sdk-path)"
 [ -d "$SRC" ] || git -c advice.detachedHead=false clone -q --depth 1 -b n9.0.2 https://github.com/FFmpeg/FFmpeg.git "$SRC"
