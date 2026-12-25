@@ -4,15 +4,17 @@
 // after their delay, as 7th Heaven does.
 //
 // Writes into data take effect as on Windows. Writes into .text take effect where the lift
-// has the patched code (a code variant from a hext manifest, tools/hext_manifest.sh); each
-// code write is checked against the lift's variant table (recomp_variants.c, emitted by
-// run_lift.py), and the function holding a write with no lifted counterpart is switched to
+// has the patched code (a code variant from a hext manifest, tools/hext_manifest.sh); once all
+// are in, each code write is checked against the lift's variant table (recomp_variants.c, emitted
+// by run_lift.py), and the function holding a write with no lifted counterpart is switched to
 // the x86 interpreter (src/interp), which runs the bytes in memory -- the patch included.
 #include "ff7_guest_space.h"   // FF7_HOST: guest address -> host pointer
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <mutex>
 #include <stdexcept>
 #include <unistd.h>
@@ -89,9 +91,29 @@ uint32_t read32(uint32_t va) {
     return v;
 }
 
-// Is the patched code at [va, va+n) (now in memory) something the lift can run?
-const char *code_status(uint32_t va, const std::vector<uint8_t> &before, uint32_t n) {
-    if (std::memcmp(before.data(), (const void *)FF7_HOST(va), n) == 0) return nullptr;   // unchanged
+// The writes into the game's code by files that are applied together. The lift holds the code as
+// all of them leave it (tools/hext_manifest.cpp, run_lift.py), not the steps in between, and two
+// files often write the same place: so each write is checked after the last file is in. Checking
+// each one as it was made sent functions to the interpreter for bytes that a later file replaced,
+// and "Make mods faster" could not help them (GJ Materia #5).
+struct CodeWrites {
+    struct Write { std::string mod, file; uint32_t va, n; };
+    std::vector<Write> list;
+    std::map<uint32_t, uint8_t> before;     // each byte they wrote, as it was before the first of them
+    void add(const std::string &mod, const std::string &file, uint32_t va, uint32_t n) {   // before writing
+        for (uint32_t i = 0; i < n; i++) before.emplace(va + i, *(const uint8_t *)FF7_HOST(va + i));
+        list.push_back({ mod, file, va, n });
+    }
+};
+
+// Is the patched code at [va, va+n) (now in memory) something the lift can run? Every byte that
+// changed must lie in a variant that matches: the lifted code runs the original instructions
+// wherever none does.
+const char *code_status(uint32_t va, uint32_t n, const std::map<uint32_t, uint8_t> &before) {
+    std::vector<char> open(n);                             // changed, and in no matching variant so far
+    for (uint32_t i = 0; i < n; i++) open[i] = before.at(va + i) != *(const uint8_t *)FF7_HOST(va + i);
+    auto done = [&] { return std::find(open.begin(), open.end(), 1) == open.end(); };
+    if (done()) return nullptr;                            // unchanged
     bool covered = false;
     for (uint32_t i = 0; i < ff7_code_variant_count; i++) {
         const ff7_code_variant_t &v = ff7_code_variants[i];
@@ -101,7 +123,9 @@ const char *code_status(uint32_t va, const std::vector<uint8_t> &before, uint32_
         bool match = true;
         for (uint32_t k = 0; k < v.end - v.start && match; k++)
             match = !(uint8_t)v.mask[k] || m[k] == (uint8_t)v.bytes[k];
-        if (match) return nullptr;
+        if (!match) continue;
+        for (uint32_t a = std::max(v.start, va); a < std::min(v.end, va + n); a++) open[a - va] = 0;
+        if (done()) return nullptr;
     }
     return covered ? "patched code differs from every lifted variant" : "patched code not lifted";
 }
@@ -157,39 +181,50 @@ void write_status() {
     std::rename(tmp.c_str(), g_status_path.c_str());
 }
 
-void record(const std::string &mod, const std::string &file, const char *state, const Ctx &before, const Ctx &after) {
+void record(const std::string &mod, const std::string &file, const char *state, int data) {
     std::lock_guard<std::mutex> lk(g_rows_lock);
-    Row row{ mod, file, state, after.data_writes - before.data_writes, after.code_ok - before.code_ok,
-             after.interpreted - before.interpreted, after.code_bad - before.code_bad };
+    Row row{ mod, file, state, data, 0, 0, 0 };     // its code writes: check_code
     for (Row &r : g_rows)
-        if (r.mod == mod && r.file == file) { r = row; write_status(); return; }
+        if (r.mod == mod && r.file == file) { r = row; return; }
     g_rows.push_back(row);
+}
+
+// Every file of the batch is in: what of their code runs lifted, and what interpreted.
+void check_code(const CodeWrites &code, Ctx &c) {
+    std::lock_guard<std::mutex> lk(g_rows_lock);
+    for (const CodeWrites::Write &w : code.list) {
+        const Ctx was = c;
+        if (const char *why = code_status(w.va, w.n, code.before)) interpret_at(w.mod, w.file, w.va, w.n, why, c);
+        else c.code_ok++;
+        for (Row &r : g_rows) {
+            if (r.mod != w.mod || r.file != w.file) continue;
+            r.lifted += c.code_ok - was.code_ok;
+            r.interpreted += c.interpreted - was.interpreted;
+            r.none += c.code_bad - was.code_bad;
+            break;
+        }
+    }
     write_status();
 }
 
-void apply_one(const std::string &mod, const std::string &file, const std::string &text, bool honour_delay, Ctx &c) {
+void apply_one(const std::string &mod, const std::string &file, const std::string &text, bool honour_delay, Ctx &c, CodeWrites &code) {
     const Ctx before = c;
     struct Done {                                   // the row for this file, however it ends
         const std::string &mod, &file; const Ctx &before, &c; const char *state = "applied";
-        ~Done() { record(mod, file, state, before, c); }
+        ~Done() { record(mod, file, state, c.data_writes - before.data_writes); }
     } done{ mod, file, before, c };
     ff7mods::HextResult r = ff7mods::hext_run(text, honour_delay, read32,
         [&](uint32_t va, const uint8_t *b, uint32_t n) {
             if (!readable(va, n)) throw std::runtime_error("write outside game memory");
-            bool code = va < TEXT_HI && va + n > TEXT_LO;
-            std::vector<uint8_t> before((const uint8_t *)FF7_HOST(va), (const uint8_t *)FF7_HOST(va) + n);
+            const bool in_code = va < TEXT_HI && va + n > TEXT_LO;
+            if (in_code) code.add(mod, file, va, n);
             std::memcpy((void *)FF7_HOST(va), b, n);
             c.writes++;
             // FF7_HEXT_WATCH=<hex address>: which hext file writes it, and what (finding a mod's value)
             static const uint32_t watch = getenv("FF7_HEXT_WATCH") ? (uint32_t)std::strtoul(getenv("FF7_HEXT_WATCH"), nullptr, 16) : 0;
             if (watch && watch >= va && watch < va + n)
                 std::fprintf(stderr, "[hext] watch %08X: %s %s writes %02X %02X\n", watch, mod.c_str(), file.c_str(), b[watch - va], watch + 1 < va + n ? b[watch + 1 - va] : 0);
-            if (!code) { c.data_writes++; return; }
-            if (const char *why = code_status(va, before, n)) {
-                interpret_at(mod, file, va, n, why, c);
-            } else {
-                c.code_ok++;
-            }
+            if (!in_code) c.data_writes++;
         });
     if (r.skipped) {
         done.state = "skipped";
@@ -206,7 +241,9 @@ void apply_one(const std::string &mod, const std::string &file, const std::strin
             // the game thread is running lifted code and reading the same bytes, overrides
             // and interpreter marks (GitHub #17)
             mach_enter();
-            apply_one(mod, file, text, false, d);
+            CodeWrites own;
+            apply_one(mod, file, text, false, d, own);
+            check_code(own, d);
             mach_leave();
             std::fprintf(stderr, "[hext] delayed %s %s: %d writes (code: %d lifted, %d interpreted, %d without effect)\n",
                          mod.c_str(), file.c_str(), d.writes, d.code_ok, d.interpreted, d.code_bad);
@@ -224,7 +261,8 @@ void apply_one(const std::string &mod, const std::string &file, const std::strin
 }  // namespace
 
 extern "C" void ff7_hext_apply_mods(void) {
-    Ctx c;
+    struct { Ctx c; CodeWrites code; } all;
+    Ctx &c = all.c;
     {   // <game>/../mods/hext_status.txt (the process runs in the game folder), next to profile.xml
         char cwd[1024];
         if (getcwd(cwd, sizeof cwd)) {
@@ -237,8 +275,9 @@ extern "C" void ff7_hext_apply_mods(void) {
         write_status();                              // an empty file: no hext this run
     }
     ff7_mods_hext([](const char *mod, const char *file, const char *text, unsigned len, void *ctx) {
-        apply_one(mod, file, std::string(text, len), true, *static_cast<Ctx *>(ctx));
-    }, &c);
+        auto *a = static_cast<decltype(all) *>(ctx);
+        apply_one(mod, file, std::string(text, len), true, a->c, a->code);
+    }, &all);
     // Settings > Game boosters > Save anywhere (boosters.txt "saveanywhere=on", beside the game folder):
     // the main menu builds its lock mask from the save data, then always unlocks Quit
     // (and cx, 0xFBFF at 0x6CA3F5). Clearing the Save bit (0x200) there as well unlocks Save
@@ -248,8 +287,9 @@ extern "C" void ff7_hext_apply_mods(void) {
         bool on = false;
         while (std::fgets(line, sizeof line, f)) on |= !std::strncmp(line, "saveanywhere=on", 15);
         std::fclose(f);
-        if (on) apply_one("FF7Recomp", "Save anywhere", "FF7Recomp: Save anywhere\n6CA3F9 = F9\n", false, c);
+        if (on) apply_one("FF7Recomp", "Save anywhere", "FF7Recomp: Save anywhere\n6CA3F9 = F9\n", false, c, all.code);
     }
+    check_code(all.code, c);
     if (c.files || c.delayed)
         std::fprintf(stderr, "[hext] %d file(s) applied, %d delayed: %d writes (%d data; code: %d lifted, %d interpreted, %d without effect), %d error(s)\n",
                      c.files, c.delayed, c.writes, c.data_writes, c.code_ok, c.interpreted, c.code_bad, c.errors);
